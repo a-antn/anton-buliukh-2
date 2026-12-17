@@ -4,7 +4,9 @@
 #include "Student.h"
 #include "Teacher.h"
 
+#include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -14,7 +16,7 @@ namespace miit::university
 {
     /**
      * @brief хранит данные вуза и находит сведения об учебе и занятиях
-     * @note ссылки и указатели на людей действуют пока существует вуз
+     * @note ссылки на людей действуют пока существует вуз
      */
     class University
     {
@@ -70,16 +72,16 @@ namespace miit::university
         /**
          * @brief ищет студента по номеру зачетной книжки
          * @param recordBook номер зачетки
-         * @return указатель на студента или nullptr, если такой зачетки нет
+         * @return ссылка на студента или std::nullopt, если такой зачетки нет
          */
-        const Student* findStudentByRecordBook(const std::string& recordBook) const;
+        std::optional<std::reference_wrapper<const Student>> findStudentByRecordBook(const std::string& recordBook) const;
 
         /**
          * @brief ищет всех студентов у которых совпадает ФИО
          * @param fullName фамилия, имя и отчество целиком
          * @return список найденных студентов
          */
-        std::vector<const Student*> findStudentsByName(const std::string& fullName) const;
+        std::vector<std::reference_wrapper<const Student>> findStudentsByName(const std::string& fullName) const;
 
         /**
          * @brief находит предметы, которые ведет кафедра
@@ -93,7 +95,7 @@ namespace miit::university
          * @param group название группы
          * @return список преподавателей без повторов
          */
-        std::vector<const Teacher*> getTeachers(const std::string& group) const;
+        std::vector<std::reference_wrapper<const Teacher>> getTeachers(const std::string& group) const;
 
         /**
          * @brief узнает по какой специальности учится группа
