@@ -1,6 +1,8 @@
 #include "University.h"
+#include "../Tests/Tests.h"
 
 #include <exception>
+#include <functional>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -12,6 +14,12 @@
 namespace
 {
     using namespace miit::university;
+
+    enum MenuChoice : char
+    {
+        EXIT = '0', BY_RECORD_BOOK = '1', BY_NAME = '2', SUBJECTS = '3',
+        TEACHERS = '4', GROUPS = '5'
+    };
 
     /**
      * @brief выводит названия предметов или групп по одному в строке
@@ -72,12 +80,12 @@ namespace
     {
         switch (choice)
         {
-        case '1':
+        case BY_RECORD_BOOK:
         {
-            const Student* student = university.findStudentByRecordBook(value);
+            const auto student = university.findStudentByRecordBook(value);
             if (student)
             {
-                printStudent(university, *student);
+                printStudent(university, student->get());
             }
             else
             {
@@ -85,36 +93,36 @@ namespace
             }
             break;
         }
-        case '2':
+        case BY_NAME:
         {
             const auto students = university.findStudentsByName(value);
             if (students.empty())
             {
                 std::cout << "студенты не найдены\n";
             }
-            for (const Student* student : students)
+            for (const Student& student : students)
             {
-                printStudent(university, *student);
+                printStudent(university, student);
             }
             break;
         }
-        case '3':
+        case SUBJECTS:
             printNames(university.getSubjects(value));
             break;
-        case '4':
+        case TEACHERS:
         {
             const auto teachers = university.getTeachers(value);
             if (teachers.empty())
             {
                 std::cout << "преподаватели не найдены\n";
             }
-            for (const Teacher* teacher : teachers)
+            for (const Teacher& teacher : teachers)
             {
-                std::cout << teacher->toString() << '\n';
+                std::cout << teacher.toString() << '\n';
             }
             break;
         }
-        case '5':
+        case GROUPS:
             printNames(university.getGroups(value));
             break;
         }
@@ -138,25 +146,25 @@ namespace
 
         while (std::cin)
         {
-            std::cout << "\n1 - студент по номеру зачетки\n"
-                      << "2 - студенты по ФИО\n"
-                      << "3 - предметы кафедры\n"
-                      << "4 - преподаватели группы\n"
-                      << "5 - группы по специальности\n"
-                      << "0 - выход\n";
+            std::cout << '\n' << BY_RECORD_BOOK << " - студент по номеру зачетки\n"
+                      << BY_NAME << " - студенты по ФИО\n"
+                      << SUBJECTS << " - предметы кафедры\n"
+                      << TEACHERS << " - преподаватели группы\n"
+                      << GROUPS << " - группы по специальности\n"
+                      << EXIT << " - выход\n";
 
             const std::string choice = readLine("номер пункта: ");
-            if (!std::cin || choice == "0")
+            if (!std::cin || (choice.size() == 1 && choice[0] == EXIT))
             {
                 return;
             }
-            if (choice.size() != 1 || choice[0] < '1' || choice[0] > '5')
+            if (choice.size() != 1 || choice[0] < BY_RECORD_BOOK || choice[0] > GROUPS)
             {
-                std::cout << "выберите пункт от 0 до 5\n";
+                std::cout << "выберите пункт от " << EXIT << " до " << GROUPS << "\n";
                 continue;
             }
 
-            const std::string value = readLine(messages[choice[0] - '1']);
+            const std::string value = readLine(messages[choice[0] - BY_RECORD_BOOK]);
             if (!std::cin)
             {
                 return;
@@ -176,7 +184,7 @@ namespace
  * @brief заполняет вуз, выводит общий список людей и запускает поиск
  * @return 0 если программа завершилась без ошибок иначе 1
  */
-int main()
+int main(int argc, char* argv[])
 {
     using namespace miit::university;
 
@@ -187,6 +195,11 @@ int main()
 
     try
     {
+        if (argc == 2 && std::string(argv[1]) == "--test")
+        {
+            return Tests::runAll() == 0 ? 0 : 1;
+        }
+
         University university;
         university.addGroup("ТКИ-241", "Компьютерная безопасность", "ИЖТ");
         university.addGroup("ТКИ-242", "Компьютерная безопасность", "ИЖТ");
@@ -208,22 +221,22 @@ int main()
         university.addSubject("СГиЕН", "Математика");
         university.addSubject("СГиЕН", "Физика");
 
-        const std::vector<const Person*> people =
+        const std::vector<std::reference_wrapper<const Person>> people =
         {
-            &university.addStudent(Student("Иванов Иван Сергеевич", "00101", "ТКИ-241")),
-            &university.addStudent(Student("Петрова Анна Олеговна", "00102", "ТКИ-242")),
-            &university.addStudent(Student("Смирнов Павел Ильич", "00103", "ЗИИ-331")),
-            &university.addStudent(Student("Иванов Иван Сергеевич", "00104", "ЗИИ-332")),
-            &university.addStudent(Student("Егорова Вера Максимовна", "00105", "ЗДМ-161")),
-            &university.addStudent(Student("Крылов Глеб Антонович", "00106", "ЗДМ-162")),
-            &university.addTeacher(Teacher("Орлов Андрей Петрович", 11, "ИУиИБ")),
-            &university.addTeacher(Teacher("Кузнецова Мария Игоревна", 12, "ИУиИБ")),
-            &university.addTeacher(Teacher("Волков Сергей Львович", 21, "ИЖТ")),
-            &university.addTeacher(Teacher("Белова Ольга Романовна", 31, "СУТИ")),
-            &university.addTeacher(Teacher("Зайцев Илья Олегович", 32, "СУТИ")),
-            &university.addTeacher(Teacher("Громова Ирина Павловна", 41, "ВМЕН РОАТ")),
-            &university.addTeacher(Teacher("Фролов Максим Ильич", 51, "УТП")),
-            &university.addTeacher(Teacher("Титова Елена Андреевна", 61, "СГиЕН"))
+            university.addStudent(Student("Иванов Иван Сергеевич", "00101", "ТКИ-241")),
+            university.addStudent(Student("Петрова Анна Олеговна", "00102", "ТКИ-242")),
+            university.addStudent(Student("Смирнов Павел Ильич", "00103", "ЗИИ-331")),
+            university.addStudent(Student("Иванов Иван Сергеевич", "00104", "ЗИИ-332")),
+            university.addStudent(Student("Егорова Вера Максимовна", "00105", "ЗДМ-161")),
+            university.addStudent(Student("Крылов Глеб Антонович", "00106", "ЗДМ-162")),
+            university.addTeacher(Teacher("Орлов Андрей Петрович", 11, "ИУиИБ")),
+            university.addTeacher(Teacher("Кузнецова Мария Игоревна", 12, "ИУиИБ")),
+            university.addTeacher(Teacher("Волков Сергей Львович", 21, "ИЖТ")),
+            university.addTeacher(Teacher("Белова Ольга Романовна", 31, "СУТИ")),
+            university.addTeacher(Teacher("Зайцев Илья Олегович", 32, "СУТИ")),
+            university.addTeacher(Teacher("Громова Ирина Павловна", 41, "ВМЕН РОАТ")),
+            university.addTeacher(Teacher("Фролов Максим Ильич", 51, "УТП")),
+            university.addTeacher(Teacher("Титова Елена Андреевна", 61, "СГиЕН"))
         };
 
         university.addLesson(Lesson("ТКИ-241", "Языки программирования", LessonType::LECTURE, {11}));
@@ -245,9 +258,9 @@ int main()
         university.addLesson(Lesson("ЗДМ-162", "Физика", LessonType::LECTURE, {61}));
 
         std::cout << "студенты и преподаватели РУТ (МИИТ)\n";
-        for (const Person* person : people)
+        for (const Person& person : people)
         {
-            std::cout << person->toString() << '\n';
+            std::cout << person.toString() << '\n';
         }
 
         runMenu(university);
