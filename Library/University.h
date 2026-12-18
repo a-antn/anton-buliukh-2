@@ -4,9 +4,7 @@
 #include "Student.h"
 #include "Teacher.h"
 
-#include <functional>
 #include <map>
-#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -70,18 +68,24 @@ namespace miit::university
         void addLesson(const Lesson& lesson);
 
         /**
+         * @brief проверяет наличие студента по номеру зачетки
+         */
+        bool hasStudent(const std::string& recordBook) const;
+
+        /**
          * @brief ищет студента по номеру зачетной книжки
          * @param recordBook номер зачетки
-         * @return ссылка на студента или std::nullopt, если такой зачетки нет
+         * @return ссылка на студента
+         * @throws std::out_of_range если такой зачетки нет
          */
-        std::optional<std::reference_wrapper<const Student>> findStudentByRecordBook(const std::string& recordBook) const;
+        const Student& findStudentByRecordBook(const std::string& recordBook) const;
 
         /**
          * @brief ищет всех студентов у которых совпадает ФИО
          * @param fullName фамилия, имя и отчество целиком
          * @return список найденных студентов
          */
-        std::vector<std::reference_wrapper<const Student>> findStudentsByName(const std::string& fullName) const;
+        std::vector<Student> findStudentsByName(const std::string& fullName) const;
 
         /**
          * @brief находит предметы, которые ведет кафедра
@@ -95,7 +99,7 @@ namespace miit::university
          * @param group название группы
          * @return список преподавателей без повторов
          */
-        std::vector<std::reference_wrapper<const Teacher>> getTeachers(const std::string& group) const;
+        std::vector<Teacher> getTeachers(const std::string& group) const;
 
         /**
          * @brief узнает по какой специальности учится группа
