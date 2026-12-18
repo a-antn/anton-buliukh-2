@@ -80,20 +80,19 @@ namespace miit::university
         lessons.push_back(lesson);
     }
 
-    std::optional<std::reference_wrapper<const Student>> University::findStudentByRecordBook(const std::string& recordBook) const
+    bool University::hasStudent(const std::string& recordBook) const
     {
-        const auto student = students.find(recordBook);
-        if (student == students.end())
-        {
-            return std::nullopt;
-        }
-
-        return std::cref(student->second);
+        return students.find(recordBook) != students.end();
     }
 
-    std::vector<std::reference_wrapper<const Student>> University::findStudentsByName(const std::string& fullName) const
+    const Student& University::findStudentByRecordBook(const std::string& recordBook) const
     {
-        std::vector<std::reference_wrapper<const Student>> result;
+        return students.at(recordBook);
+    }
+
+    std::vector<Student> University::findStudentsByName(const std::string& fullName) const
+    {
+        std::vector<Student> result;
         for (const auto& [number, student] : students)
         {
             if (student.getFullName() == fullName)
@@ -116,7 +115,7 @@ namespace miit::university
         return std::vector<std::string>(found->second.begin(), found->second.end());
     }
 
-    std::vector<std::reference_wrapper<const Teacher>> University::getTeachers(const std::string& group) const
+    std::vector<Teacher> University::getTeachers(const std::string& group) const
     {
         std::set<int> numbers;
         for (const Lesson& lesson : lessons)
@@ -128,7 +127,7 @@ namespace miit::university
             }
         }
 
-        std::vector<std::reference_wrapper<const Teacher>> result;
+        std::vector<Teacher> result;
         for (const int number : numbers)
         {
             result.push_back(teachers.at(number));
