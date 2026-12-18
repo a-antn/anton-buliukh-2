@@ -2,7 +2,6 @@
 #include "../Tests/Tests.h"
 
 #include <exception>
-#include <functional>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -20,6 +19,11 @@ namespace
         EXIT = '0', BY_RECORD_BOOK = '1', BY_NAME = '2', SUBJECTS = '3',
         TEACHERS = '4', GROUPS = '5'
     };
+
+    void printPerson(const Person& person)
+    {
+        std::cout << person.toString() << '\n';
+    }
 
     /**
      * @brief выводит названия предметов или групп по одному в строке
@@ -82,10 +86,10 @@ namespace
         {
         case BY_RECORD_BOOK:
         {
-            const auto student = university.findStudentByRecordBook(value);
-            if (student)
+            if (university.hasStudent(value))
             {
-                printStudent(university, student->get());
+                const Student& student = university.findStudentByRecordBook(value);
+                printStudent(university, student);
             }
             else
             {
@@ -221,23 +225,21 @@ int main(int argc, char* argv[])
         university.addSubject("СГиЕН", "Математика");
         university.addSubject("СГиЕН", "Физика");
 
-        const std::vector<std::reference_wrapper<const Person>> people =
-        {
-            university.addStudent(Student("Иванов Иван Сергеевич", "00101", "ТКИ-241")),
-            university.addStudent(Student("Петрова Анна Олеговна", "00102", "ТКИ-242")),
-            university.addStudent(Student("Смирнов Павел Ильич", "00103", "ЗИИ-331")),
-            university.addStudent(Student("Иванов Иван Сергеевич", "00104", "ЗИИ-332")),
-            university.addStudent(Student("Егорова Вера Максимовна", "00105", "ЗДМ-161")),
-            university.addStudent(Student("Крылов Глеб Антонович", "00106", "ЗДМ-162")),
-            university.addTeacher(Teacher("Орлов Андрей Петрович", 11, "ИУиИБ")),
-            university.addTeacher(Teacher("Кузнецова Мария Игоревна", 12, "ИУиИБ")),
-            university.addTeacher(Teacher("Волков Сергей Львович", 21, "ИЖТ")),
-            university.addTeacher(Teacher("Белова Ольга Романовна", 31, "СУТИ")),
-            university.addTeacher(Teacher("Зайцев Илья Олегович", 32, "СУТИ")),
-            university.addTeacher(Teacher("Громова Ирина Павловна", 41, "ВМЕН РОАТ")),
-            university.addTeacher(Teacher("Фролов Максим Ильич", 51, "УТП")),
-            university.addTeacher(Teacher("Титова Елена Андреевна", 61, "СГиЕН"))
-        };
+        std::cout << "студенты и преподаватели РУТ (МИИТ)\n";
+        printPerson(university.addStudent(Student("Иванов Иван Сергеевич", "00101", "ТКИ-241")));
+        printPerson(university.addStudent(Student("Петрова Анна Олеговна", "00102", "ТКИ-242")));
+        printPerson(university.addStudent(Student("Смирнов Павел Ильич", "00103", "ЗИИ-331")));
+        printPerson(university.addStudent(Student("Иванов Иван Сергеевич", "00104", "ЗИИ-332")));
+        printPerson(university.addStudent(Student("Егорова Вера Максимовна", "00105", "ЗДМ-161")));
+        printPerson(university.addStudent(Student("Крылов Глеб Антонович", "00106", "ЗДМ-162")));
+        printPerson(university.addTeacher(Teacher("Орлов Андрей Петрович", 11, "ИУиИБ")));
+        printPerson(university.addTeacher(Teacher("Кузнецова Мария Игоревна", 12, "ИУиИБ")));
+        printPerson(university.addTeacher(Teacher("Волков Сергей Львович", 21, "ИЖТ")));
+        printPerson(university.addTeacher(Teacher("Белова Ольга Романовна", 31, "СУТИ")));
+        printPerson(university.addTeacher(Teacher("Зайцев Илья Олегович", 32, "СУТИ")));
+        printPerson(university.addTeacher(Teacher("Громова Ирина Павловна", 41, "ВМЕН РОАТ")));
+        printPerson(university.addTeacher(Teacher("Фролов Максим Ильич", 51, "УТП")));
+        printPerson(university.addTeacher(Teacher("Титова Елена Андреевна", 61, "СГиЕН")));
 
         university.addLesson(Lesson("ТКИ-241", "Языки программирования", LessonType::LECTURE, {11}));
         university.addLesson(Lesson("ТКИ-241", "Языки программирования", LessonType::LABORATORY, {11, 12}));
@@ -256,12 +258,6 @@ int main(int argc, char* argv[])
         university.addLesson(Lesson("ЗДМ-161", "Математика", LessonType::PRACTICE, {61}));
         university.addLesson(Lesson("ЗДМ-162", "Грузоведение", LessonType::PRACTICE, {51}));
         university.addLesson(Lesson("ЗДМ-162", "Физика", LessonType::LECTURE, {61}));
-
-        std::cout << "студенты и преподаватели РУТ (МИИТ)\n";
-        for (const Person& person : people)
-        {
-            std::cout << person.toString() << '\n';
-        }
 
         runMenu(university);
         return 0;
