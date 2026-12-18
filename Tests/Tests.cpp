@@ -72,12 +72,13 @@ namespace
     {
         const Student student("Котов Иван Олегович", "0031", "ТКИ-241");
         const Teacher teacher("Орлова Анна Ильинична", 7, "ВМ");
-        const std::vector<std::reference_wrapper<const Person>> people = {student, teacher};
+        const Person& first = student;
+        const Person& second = teacher;
 
-        require(people[0].get().getFullName() == "Котов Иван Олегович", "потерялось ФИО студента");
-        require(people[0].get().toString() == "студент: Котов Иван Олегович, зачетка 0031, группа ТКИ-241",
+        require(first.getFullName() == "Котов Иван Олегович", "потерялось ФИО студента");
+        require(first.toString() == "студент: Котов Иван Олегович, зачетка 0031, группа ТКИ-241",
             "неверно показаны данные студента");
-        require(people[1].get().toString() ==
+        require(second.toString() ==
             "преподаватель: Орлова Анна Ильинична, табельный номер 7, кафедра ВМ",
             "неверно показаны данные преподавателя");
     }
@@ -103,11 +104,12 @@ namespace
         const Student& student = university.addStudent(Student("Иванов Иван Сергеевич", "001", "ТКИ-241"));
         university.addStudent(Student("Котов Олег Петрович", "1", "ЗИИ-331"));
 
-        const auto found = university.findStudentByRecordBook("001");
-        require(found && &found->get() == &student, "найден другой студент");
-        require(found->get().getGroup() == "ТКИ-241" && found->get().getRecordBook() == "001",
+        require(university.hasStudent("001"), "не найдена существующая зачетка");
+        const Student& found = university.findStudentByRecordBook("001");
+        require(&found == &student, "найден другой студент");
+        require(found.getGroup() == "ТКИ-241" && found.getRecordBook() == "001",
             "неверная группа или номер зачетки");
-        require(university.findStudentByRecordBook("01") == std::nullopt, "найдена чужая зачетка");
+        require(!university.hasStudent("01"), "найдена чужая зачетка");
     }
 
     /**
@@ -122,7 +124,8 @@ namespace
         const Student& second = university.addStudent(Student(name, "13", "ЗИИ-331"));
 
         const auto found = university.findStudentsByName(name);
-        require(found.size() == 2 && &found[0].get() == &first && &found[1].get() == &second,
+        require(found.size() == 2 && found[0].getRecordBook() == first.getRecordBook() &&
+            found[1].getRecordBook() == second.getRecordBook(),
             "нужно найти обоих студентов с указанным ФИО");
         require(university.findStudentsByName("Иванов").empty(), "совпала только фамилия");
     }
@@ -138,7 +141,7 @@ namespace
         {
             university.addStudent(Student("Сидоров", "1", "ТКИ-241"));
         }, "принят повторный номер зачетки");
-        require(&university.findStudentByRecordBook("1").value().get() == &first, "первого студента заменили");
+        require(&university.findStudentByRecordBook("1") == &first, "первого студента заменили");
     }
 
     /**
@@ -151,7 +154,7 @@ namespace
         {
             university.addStudent(Student("Петров", "1", "ЗИИ-331"));
         }, "студент добавлен в несуществующую группу");
-        require(university.findStudentByRecordBook("1") == std::nullopt, "студент остался в списке");
+        require(!university.hasStudent("1"), "студент остался в списке");
     }
 
     /**
@@ -268,7 +271,7 @@ namespace
 
         const auto teachers = university.getTeachers("ТКИ-241");
         require(teachers.size() == 2, "у лабораторной должно быть два преподавателя");
-        require(teachers[0].get().getNumber() == 1 && teachers[1].get().getNumber() == 2,
+        require(teachers[0].getNumber() == 1 && teachers[1].getNumber() == 2,
             "найдены другие преподаватели");
     }
 
@@ -315,10 +318,10 @@ namespace
 
         const auto teachers = university.getTeachers("ТКИ-241");
         require(teachers.size() == 3, "преподаватель потерялся или попал в список дважды");
-        require(teachers[0].get().getNumber() == 1 && teachers[1].get().getNumber() == 2 &&
-            teachers[2].get().getNumber() == 3, "неверный состав преподавателей");
+        require(teachers[0].getNumber() == 1 && teachers[1].getNumber() == 2 &&
+            teachers[2].getNumber() == 3, "неверный состав преподавателей");
         const auto other = university.getTeachers("ТКИ-242");
-        require(other.size() == 1 && other[0].get().getNumber() == 3, "смешаны занятия разных групп");
+        require(other.size() == 1 && other[0].getNumber() == 3, "смешаны занятия разных групп");
         require(university.getTeachers("ЗИИ-331").empty(), "у группы еще нет занятий");
     }
 
@@ -332,7 +335,7 @@ namespace
         university.addLesson(Lesson("ТКИ-241", "Языки программирования", LessonType::LABORATORY, {1, 4}));
 
         const auto teachers = university.getTeachers("ТКИ-241");
-        require(teachers.size() == 2 && teachers[0].get().getNumber() != teachers[1].get().getNumber(),
+        require(teachers.size() == 2 && teachers[0].getNumber() != teachers[1].getNumber(),
             "преподавателей с одинаковым ФИО посчитали за одного");
     }
 
@@ -367,7 +370,7 @@ namespace
     void testEmptyUniversity()
     {
         const University university;
-        require(university.findStudentByRecordBook("1") == std::nullopt, "найдена лишняя зачетка");
+        require(!university.hasStudent("1"), "найдена лишняя зачетка");
         require(university.findStudentsByName("Иванов").empty(), "найден лишний студент");
         require(university.getSubjects("ВМ").empty(), "найден лишний предмет");
         require(university.getTeachers("ТКИ-241").empty(), "найден лишний преподаватель");
